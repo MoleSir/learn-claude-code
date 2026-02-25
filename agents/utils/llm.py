@@ -3,7 +3,7 @@ from .tool import Tool
 import os
 from openai import OpenAI
 from dotenv import load_dotenv
-from typing import Any, Optional, Callable, List, Dict, Union
+from typing import Any, Optional, Callable, List, Dict, Union, Iterable
 from dataclasses import dataclass
 import json
 
@@ -122,6 +122,10 @@ class OpenAISession:
             return
         self.tools[tool.name] = tool
         self.tool_schema.append(tool.to_openai_schema())
+
+    def add_tools(self, tools: Iterable[Tool]):
+        for tool in tools:
+            self.add_tool(tool)
 
     def invoke(self, **kwargs) -> LLMResponse:
         return self.llm.invoke(self.message_schema, self.tool_schema, **kwargs)    
