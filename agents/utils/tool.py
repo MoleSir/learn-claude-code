@@ -1,13 +1,50 @@
-from typing import Dict, Any, List, Optional, Callable, get_type_hints
+from typing import Dict, Any, List, Optional, Callable, Literal
 from dataclasses import dataclass
 
 
 @dataclass
 class ToolParameter:
     name: str
-    type: str
-    description: str
+    schema: 'Schema'
     required: bool = True
+
+
+@dataclass
+class Schema:
+    type: Literal['object', 'array', 'string', 'integer', 'number', 'boolean']
+    description: Optional[str] = None
+
+    # object
+    properties: Optional[Dict[str, "Schema"]] = None
+    required: Optional[List[str]] = None
+
+    # array
+    items: Optional["Schema"] = None
+
+    # string
+    enum: Optional[List[str]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        result = {"type": self.type}
+
+        if self.description:
+            result["description"] = self.description
+
+        if self.enum:
+            result["enum"] = self.enum
+
+        if self.type == "object":
+            result["properties"] = {
+                k: v.to_dict()
+                for k, v in (self.properties or {}).items()
+            }
+            if self.required:
+                result["required"] = self.required
+
+        if self.type == "array":
+            result["items"] = self.items.to_dict()
+
+        return result
 
 
 class Tool:
@@ -56,11 +93,7 @@ class Tool:
         required = []
 
         for param in self.parameters:
-            prop = {
-                'type': param.type,
-                'description': param.description,
-            }
-            properties[param.name] = prop
+            properties[param.name] = param.schema.to_dict()
             if param.required:
                 required.append(param.name)
 

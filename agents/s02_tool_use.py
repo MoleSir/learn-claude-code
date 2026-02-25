@@ -17,7 +17,7 @@ and a dispatch map to route calls.
 Key insight: "The loop didn't change at all. I just added tools."
 """
 from agents.utils.llm import OpenAISession, LLMResponse
-from agents.utils.tool import Tool, ToolParameter
+from agents.utils.tool import Tool, Schema, ToolParameter
 import os
 from pathlib import Path
 import subprocess
@@ -93,51 +93,42 @@ def run_edit(path: str, old_text: str, new_text: str) -> str:
 
 session = OpenAISession()
 session.add_system_message(f"You are a coding agent at {WORKDIR}. Use bash to solve tasks. Act, don't explain.")
-session.add_tool(
-    Tool(
-        name="bash",
-        description="Run a shell command.",
-        parameters=[
-            ToolParameter("command", "string", "Shell command to execute"),
-        ],
-        func=run_bash,
-    )
-)
-session.add_tool(
-    Tool(
-        name="read_file",
-        description="Read file contents.",
-        parameters=[
-            ToolParameter("path", "string", "File path"),
-            ToolParameter("limit", "integer", "Max characters to read", required=False),
-        ],
-        func=run_read,
-    )
-)
-session.add_tool(
-    Tool(
-        name="write_file",
-        description="Write content to file.",
-        parameters=[
-            ToolParameter("path", "string", "File path"),
-            ToolParameter("content", "string", "Content to write"),
-        ],
-        func=run_write,
-    )
-)
-session.add_tool(
-    Tool(
-        name="edit_file",
-        description="Replace exact text in file.",
-        parameters=[
-            ToolParameter("path", "string", "File path"),
-            ToolParameter("old_text", "string", "old text"),
-            ToolParameter("new_text", "string", "new text"),
-
-        ],
-        func=run_write,
-    )
-)
+session.add_tool(Tool(
+    name="bash",
+    description="Run a shell command.",
+    parameters=[
+        ToolParameter("command", Schema("string", "Shell command to execute")),
+    ],
+    func=run_bash,
+))
+session.add_tool(Tool(
+    name="read_file",
+    description="Read file contents.",
+    parameters=[
+        ToolParameter("path", Schema("string", "File path")),
+        ToolParameter("limit", Schema("integer", "Max characters to read"), required=False),
+    ],
+    func=run_read,
+))
+session.add_tool(Tool(
+    name="write_file",
+    description="Write content to file.",
+    parameters=[
+        ToolParameter("path", Schema("string", "File path")),
+        ToolParameter("content", Schema("string", "Content to write")),
+    ],
+    func=run_write,
+))
+session.add_tool(Tool(
+    name="edit_file",
+    description="Replace exact text in file.",
+    parameters=[
+        ToolParameter("path", Schema("string", "File path")),
+        ToolParameter("old_text", Schema("string", "old text")),
+        ToolParameter("new_text", Schema("string", "new text")),
+    ],
+    func=run_write,
+))
 
 
 ###########################################################################
