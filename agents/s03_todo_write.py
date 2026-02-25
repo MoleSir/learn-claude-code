@@ -24,7 +24,7 @@ forces it to keep updating when it forgets.
 
 Key insight: "The agent can track its own progress -- and I can see it."
 """
-from agents.utils.llm import OpenAISession, LLMResponse
+from agents.utils.llm import OpenAISession, OpenAILLM
 from agents.utils.tool import Tool, ToolParameter, Schema
 import os
 from pathlib import Path
@@ -146,7 +146,8 @@ TODO = TodoManager()
 SYSTEM = f"""You are a coding agent at {WORKDIR}.
 Use the todo tool to plan multi-step tasks. Mark in_progress before starting, completed when done.
 Prefer tools over prose."""
-session = OpenAISession()
+llm = OpenAILLM()
+session = OpenAISession(llm)
 session.add_system_message(SYSTEM)
 session.add_tool(Tool(
     name="bash",

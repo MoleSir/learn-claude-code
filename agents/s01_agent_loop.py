@@ -21,7 +21,7 @@ This is the core loop: feed tool results back to the model
 until the model decides to stop. Production agents layer
 policy, hooks, and lifecycle controls on top.
 """
-from agents.utils.llm import OpenAISession, LLMResponse
+from agents.utils.llm import OpenAISession, OpenAILLM
 from agents.utils.tool import Tool, ToolParameter, Schema
 import os
 import subprocess
@@ -29,8 +29,8 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-
-session = OpenAISession()
+llm = OpenAILLM()
+session = OpenAISession(llm)
 session.add_system_message(f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain.")
 session.add_tool(Tool('bash', 'Run a shell command.', [ToolParameter('command', Schema('string'))]))
 

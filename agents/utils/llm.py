@@ -63,8 +63,8 @@ class OpenAILLM:
 
 
 class OpenAISession:
-    def __init__(self, model: str = None, api_key: str = None, base_url: str = None):
-        self.llm = OpenAILLM(model, api_key, base_url)
+    def __init__(self, llm: OpenAILLM):
+        self.llm = llm
         self.messages = []
         self.tools = {}
         self.tool_schema = []
@@ -150,7 +150,7 @@ if __name__ == '__main__':
 
         print('==================================================================')
 
-        session = OpenAISession()
+        session = OpenAISession(llm)
         session.add_tool(Tool(
             'echo',
             'A echo tool',

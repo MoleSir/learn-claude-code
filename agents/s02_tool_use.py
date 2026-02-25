@@ -16,7 +16,7 @@ and a dispatch map to route calls.
 
 Key insight: "The loop didn't change at all. I just added tools."
 """
-from agents.utils.llm import OpenAISession, LLMResponse
+from agents.utils.llm import OpenAISession, OpenAILLM
 from agents.utils.tool import Tool, Schema, ToolParameter
 import os
 from pathlib import Path
@@ -91,7 +91,8 @@ def run_edit(path: str, old_text: str, new_text: str) -> str:
 #                         Init Agent
 ###########################################################################
 
-session = OpenAISession()
+llm = OpenAILLM()
+session = OpenAISession(llm)
 session.add_system_message(f"You are a coding agent at {WORKDIR}. Use bash to solve tasks. Act, don't explain.")
 session.add_tool(Tool(
     name="bash",
