@@ -6,5 +6,6 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "openai>=2.23.0",
+    "pathlib>=1.0.1",
     "python-dotenv>=1.2.1",
 ]

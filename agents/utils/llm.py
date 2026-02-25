@@ -66,7 +66,8 @@ class OpenAISession:
     def __init__(self, model: str = None, api_key: str = None, base_url: str = None):
         self.llm = OpenAILLM(model, api_key, base_url)
         self.messages = []
-        self.tools = []
+        self.tools = {}
+        self.tool_schema = []
 
     def clear_message(self):
         self.messages = []
@@ -102,11 +103,18 @@ class OpenAISession:
         )
         self.add_message(msg)
 
+    def get_tool(self, name: str) -> Optional[Tool]:
+        return self.tools.get(name, None)
+
     def add_tool(self, tool: Tool):
-        self.tools.append(tool.to_openai_schema())
+        if tool.name in self.tools:
+            print(f'Tool {tool.name} exits!')
+            return
+        self.tools[tool.name] = tool
+        self.tool_schema.append(tool.to_openai_schema())
 
     def invoke(self, **kwargs) -> LLMResponse:
-        return self.llm.invoke(self.messages, self.tools, **kwargs)    
+        return self.llm.invoke(self.messages, self.tool_schema, **kwargs)    
 
 
 if __name__ == '__main__':

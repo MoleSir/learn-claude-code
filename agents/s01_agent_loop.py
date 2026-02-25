@@ -23,17 +23,12 @@ policy, hooks, and lifecycle controls on top.
 """
 from agents.utils.llm import OpenAISession, LLMResponse
 from agents.utils.tool import Tool, ToolParameter
-
 import os
 import subprocess
-
-from openai import OpenAI
 from dotenv import load_dotenv
-from typing import List 
-import json
-
 
 load_dotenv(override=True)
+
 
 session = OpenAISession()
 session.add_system_message(f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain.")

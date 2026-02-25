@@ -11,10 +11,38 @@ class ToolParameter:
 
 
 class Tool:
-    def __init__(self, name: str, description: str, parameters: List[ToolParameter]):
+    def __init__(
+            self, 
+            name: str, 
+            description: str, 
+            parameters: List[ToolParameter],
+            func: Optional[Callable] = None,
+        ):
         self.name = name
         self.description = description
         self.parameters = parameters
+        self.func = func
+
+    def run(self, arguments: Dict[str, Any]):
+        if self.func is None:
+            raise RuntimeError(f'Tool {self.name} is none')
+        
+        missing = [
+            p.name for p in self.parameters
+            if p.required and p.name not in arguments
+        ]
+        if missing:
+            raise RuntimeError(
+                f"Tool '{self.name}' missing required arguments: {missing}"
+            )
+
+        kwargs = {
+            p.name: arguments[p.name]
+            for p in self.parameters
+            if p.name in arguments
+        }
+
+        return self.func(**kwargs)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
