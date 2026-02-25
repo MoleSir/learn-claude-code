@@ -65,15 +65,25 @@ class OpenAILLM:
 class OpenAISession:
     def __init__(self, llm: OpenAILLM):
         self.llm = llm
-        self.messages = []
-        self.tools = {}
-        self.tool_schema = []
+        self.messages: List[Message] = []
+        self.message_schema: List[Dict] = []
+        self.tools: Dict[str, Tool] = {}
+        self.tool_schema: List[Dict] = []
 
     def clear_message(self):
         self.messages = []
+        self.message_schema = []
+
+    def update_message(self, messages: List[Message]):
+        self.messages = messages
+        self.build_message_schema()
+
+    def build_message_schema(self):
+        self.message_schema = [message.to_dict() for message in self.messages]
 
     def add_message(self, message: Message):
-        self.messages.append(message.to_dict())
+        self.messages.append(message)
+        self.message_schema.append(message.to_dict())
 
     def add_system_message(self, content: str, name: Optional[str] = None):
         msg = SystemMessage(content=content, name=name)
@@ -114,7 +124,7 @@ class OpenAISession:
         self.tool_schema.append(tool.to_openai_schema())
 
     def invoke(self, **kwargs) -> LLMResponse:
-        return self.llm.invoke(self.messages, self.tool_schema, **kwargs)    
+        return self.llm.invoke(self.message_schema, self.tool_schema, **kwargs)    
 
 
 if __name__ == '__main__':
